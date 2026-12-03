@@ -1,0 +1,51 @@
+{
+  "contract": "v1",
+  "note": "Expected values were computed by the pure price and ingest functions and are pinned by tests/regression. Costs use the fixture price table.",
+  "scenarios": [
+    {
+      "name": "normal-week",
+      "title": "Normal week of usage",
+      "description": "36 metered facts across three agents, three tasks and two features, priced by the fixture table.",
+      "expected_events": 36,
+      "expected_rejected": 0,
+      "expected_duplicates": 0,
+      "expected_cost_usd": "0.09565000"
+    },
+    {
+      "name": "redelivery",
+      "title": "At-least-once redelivery",
+      "description": "The same 36 facts arrive twice in one batch. The second copy is a duplicate and adds no cost.",
+      "expected_events": 72,
+      "expected_rejected": 0,
+      "expected_duplicates": 36,
+      "expected_cost_usd": "0.09565000"
+    },
+    {
+      "name": "price-boundary",
+      "title": "Price version boundary",
+      "description": "Two events before 1 July 2026 use fixture-2026-01 rates; two after use fixture-2026-07 rates.",
+      "expected_events": 4,
+      "expected_rejected": 0,
+      "expected_duplicates": 0,
+      "expected_cost_usd": "0.02200000"
+    },
+    {
+      "name": "cross-tenant",
+      "title": "Cross-tenant claim",
+      "description": "Two events claim another tenant. They are rejected with cross_tenant and never stored.",
+      "expected_events": 6,
+      "expected_rejected": 2,
+      "expected_duplicates": 0,
+      "expected_cost_usd": "0.00827000"
+    },
+    {
+      "name": "unpriced",
+      "title": "Unpriced usage is kept, not hidden",
+      "description": "Token events for an unknown model are stored with status unpriced and zero cost, so quantities still reconcile.",
+      "expected_events": 4,
+      "expected_rejected": 0,
+      "expected_duplicates": 0,
+      "expected_cost_usd": "0.00480000"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "workload": {
+    "batches": 200,
+    "events_per_batch": 10,
+    "concurrency": 8,
+    "new_events": 2000
+  },
+  "status_counts": {
+    "201": 200
+  },
+  "latency_ms": {
+    "p50": 41.1,
+    "p95": 60.0,
+    "p99": 78.8,
+    "mean": 43.9
+  },
+  "throughput_batches_per_s": 176.8,
+  "throughput_events_per_s": 1768.2,
+  "environment": "local macOS, native uvicorn (1 worker), PostgreSQL 17 native, fixture prices",
+  "measured_at": "2026-12-03T12:17:40+00:00"
+}

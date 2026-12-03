@@ -1,0 +1,89 @@
+name: p45-cost-attribution
+services:
+  db:
+    image: p45-cost-attribution-pipeline-db:local
+    build:
+      context: ./deploy
+      dockerfile: Dockerfile.db
+    environment:
+      POSTGRES_DB: p45
+      POSTGRES_USER: p45
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U p45 -d p45"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: runtime
+    environment:
+      DATABASE_URL: postgresql+asyncpg://p45:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/p45
+      AUTH_KEYS: '{"${P45_PRODUCER_KEY:?Set P45_PRODUCER_KEY in .env}":{"tenant_id":"learning-lab","caller_id":"meter-agent","role":"producer"},"${P45_READER_KEY:?Set P45_READER_KEY in .env}":{"tenant_id":"learning-lab","caller_id":"team-lead","role":"reader"},"${P45_FINOPS_KEY:?Set P45_FINOPS_KEY in .env}":{"tenant_id":"platform-finops","caller_id":"finops-1","role":"finops"}}'
+      PRICE_TABLE_PATH: /app/fixtures/price_table.json
+      DEFAULT_MONTHLY_BUDGET_USD: ${DEFAULT_MONTHLY_BUDGET_USD:-0.25}
+      FAULT_INJECTION_ENABLED: ${FAULT_INJECTION_ENABLED:-true}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tracing:4318
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  ui:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5245:8080"
+    environment:
+      BACKEND_UPSTREAM: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+  tracing:
+    image: jaegertracing/all-in-one:1.64.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "127.0.0.1:16745:16686"
+    restart: unless-stopped
+  tests:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: test
+    profiles: [test]
+    environment:
+      TEST_DATABASE_URL: postgresql+asyncpg://p45:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@test-db:5432/p45_test
+    depends_on:
+      test-db:
+        condition: service_healthy
+  test-db:
+    image: postgres:16
+    profiles: [test]
+    environment:
+      POSTGRES_DB: p45_test
+      POSTGRES_USER: p45
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U p45 -d p45_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  ui-tests:
+    build:
+      context: ./frontend
+      target: test
+    profiles: [test]
+volumes:
+  postgres-data:

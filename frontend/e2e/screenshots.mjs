@@ -1,0 +1,95 @@
+// Captures the running console with Playwright. Run with node directly (not npx):
+//   P45_E2E_KEY=<producer key> P45_OUT_DIR=<abs path to docs/screenshots> node e2e/screenshots.mjs
+// The producer key is read from the environment and never written to disk.
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { chromium } from "@playwright/test";
+
+const BASE = process.env.P45_BASE_URL || "http://127.0.0.1:5245";
+const KEY = process.env.P45_E2E_KEY;
+const OUT = process.env.P45_OUT_DIR;
+if (!KEY || !OUT) {
+  console.error("Set P45_E2E_KEY and P45_OUT_DIR");
+  process.exit(2);
+}
+mkdirSync(OUT, { recursive: true });
+
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1100 }, reducedMotion: "reduce" });
+const page = await context.newPage();
+const errors = [];
+page.on("pageerror", (error) => errors.push(error.message));
+
+const shot = async (name, options = {}) => {
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: join(OUT, `${name}.png`), fullPage: options.fullPage ?? false });
+  console.log("captured", name);
+};
+const go = async (label) => {
+  await page.getByRole("button", { name: label, exact: true }).click();
+  await page.waitForTimeout(250);
+};
+
+await page.goto(BASE + "/");
+await page.getByLabel("API key").fill(KEY);
+await page.getByRole("button", { name: "Connect" }).click();
+await page.getByText("Connected workspace").waitFor();
+await page.getByRole("button", { name: "Run scenario" }).nth(0).click();
+await page.getByRole("img", { name: /Usage events are ingested/ }).waitFor();
+await page.getByRole("button", { name: "Run scenario" }).nth(1).click();
+await page.getByText(/already|duplicate/i).first().waitFor();
+await shot("cost-flow");
+
+await go("Attribution");
+await page.getByRole("table", { name: "Cost breakdown" }).waitFor();
+await shot("attribution");
+
+await go("Tenant Totals");
+await page.waitForTimeout(300);
+await shot("tenant-totals");
+
+await go("Events");
+await page.getByRole("table", { name: "Recent events" }).waitFor();
+await shot("events");
+
+await go("Price Table");
+await page.locator(".notice").waitFor();
+await shot("price-table");
+
+await go("About this Project");
+await page.getByRole("heading", { name: "About this Project" }).waitFor();
+await shot("knowledge-about", { fullPage: true });
+
+await go("Code Explained");
+await page.getByText("Read the code that is actually running").waitFor();
+await page.getByRole("button", { name: "ingest.py", exact: true }).click();
+await page.waitForTimeout(600);
+await shot("code-explained");
+
+await go("Tools & Frameworks");
+await shot("tools-frameworks");
+
+await go("Term Glossary");
+await shot("term-glossary");
+
+await go("API Explorer");
+await page.getByText("/api/v1/usage/batches").first().waitFor();
+await shot("api-explorer");
+
+await go("Check My Understanding");
+await page.getByRole("heading", { name: "Check My Understanding" }).waitFor();
+await shot("check-my-understanding");
+
+await page.setViewportSize({ width: 390, height: 844 });
+await go("Cost Flow");
+await page.waitForTimeout(300);
+await shot("mobile-cost-flow");
+
+const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+console.log("horizontal overflow px at 390 wide:", overflow);
+await browser.close();
+if (errors.length) {
+  console.error("page errors:", errors.length);
+  process.exit(1);
+}
+console.log("done");

@@ -1,0 +1,32 @@
+{
+  "source": "FIXTURE PRICE TABLE. Illustrative numbers for offline learning. These are not live Azure OpenAI or Azure Monitor prices.",
+  "currency": "USD",
+  "versions": [
+    {
+      "version": "fixture-2026-01",
+      "effective_from": "2026-01-01T00:00:00Z",
+      "effective_to": "2026-07-01T00:00:00Z",
+      "rates": [
+        {"meter": "input_tokens", "model": "fixture-large", "unit_size": 1000, "unit_price_usd": "0.0030"},
+        {"meter": "output_tokens", "model": "fixture-large", "unit_size": 1000, "unit_price_usd": "0.0120"},
+        {"meter": "input_tokens", "model": "fixture-small", "unit_size": 1000, "unit_price_usd": "0.0005"},
+        {"meter": "output_tokens", "model": "fixture-small", "unit_size": 1000, "unit_price_usd": "0.0020"},
+        {"meter": "tool_calls", "model": "-", "unit_size": 1, "unit_price_usd": "0.0010"},
+        {"meter": "compute_seconds", "model": "-", "unit_size": 1, "unit_price_usd": "0.00005"}
+      ]
+    },
+    {
+      "version": "fixture-2026-07",
+      "effective_from": "2026-07-01T00:00:00Z",
+      "effective_to": null,
+      "rates": [
+        {"meter": "input_tokens", "model": "fixture-large", "unit_size": 1000, "unit_price_usd": "0.0025"},
+        {"meter": "output_tokens", "model": "fixture-large", "unit_size": 1000, "unit_price_usd": "0.0100"},
+        {"meter": "input_tokens", "model": "fixture-small", "unit_size": 1000, "unit_price_usd": "0.0004"},
+        {"meter": "output_tokens", "model": "fixture-small", "unit_size": 1000, "unit_price_usd": "0.0016"},
+        {"meter": "tool_calls", "model": "-", "unit_size": 1, "unit_price_usd": "0.0012"},
+        {"meter": "compute_seconds", "model": "-", "unit_size": 1, "unit_price_usd": "0.00004"}
+      ]
+    }
+  ]
+}
