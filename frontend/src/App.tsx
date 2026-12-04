@@ -9,6 +9,7 @@ import BudgetGauge from "./BudgetGauge";
 import CostFlow from "./CostFlow";
 import Knowledge from "./Knowledge";
 import Quiz from "./Quiz";
+import BookLink from "./BookLink";
 import {
   METER_LABEL, METERS, TOKEN_METERS, currentPeriod, formatCount, formatUsd, isValidPeriod, outcomeHeadline,
   percentOf, reasonLabel, validateEventDraft,
@@ -19,7 +20,7 @@ import type {
 } from "./types";
 
 const WORKSPACE = ["Cost Flow", "Attribution", "Tenant Totals", "Events", "Price Table"];
-const KNOWLEDGE_PAGES = ["About this Project", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
+const KNOWLEDGE_PAGES = ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
 const QUIZ_PAGE = "Check My Understanding";
 const GROUPS: AttributionBy[] = ["agent", "task", "feature", "meter", "price_version", "model"];
 
@@ -465,6 +466,7 @@ export default function App() {
           {KNOWLEDGE_PAGES.includes(page) && page !== "API Explorer" && (
             <Knowledge page={page} module={module} setModule={setModule} source={source} />
           )}
+          {page === "From the Book" && <BookLink />}
           {page === QUIZ_PAGE && <Quiz />}
           <footer><span>P45 / Cost Attribution Pipeline</span><span>Learning project. Fixture prices; no live Azure calls; no production certification.</span></footer>
         </main>
