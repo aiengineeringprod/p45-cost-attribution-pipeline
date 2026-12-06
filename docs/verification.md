@@ -1,5 +1,34 @@
 # Verification: P45 cost attribution pipeline
 
+## Current fixture container release (2026-12-06)
+
+The isolated Compose runner passed configuration, image builds, service readiness,
+HTTP/OpenAPI/Swagger smoke checks, **85 backend, 22 frontend and 3 browser tests**,
+with no skips and successful owned-stack cleanup. Twelve working README-linked
+captures were refreshed. Browser scenarios check duplicate-scenario receipts,
+balanced reconciliation and fixture-price labelling. The mandatory screenshot
+hook also checks live ingestion source/API content, quiz grading and at most one
+pixel of mobile overflow.
+
+The Knowledge Base now maps labels to icons rather than indexing a five-icon array
+with six labels; a component regression covers the disconnected workspace. The
+runner exports a producer credential within the learning tenant.
+
+Evidence: [`results.json`](../../../quality/ci-checks/p45-browser-release/results.json).
+Repeat from the project root:
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p45 --browser
+```
+
+This is source-fingerprinted fixture worktree evidence using temporary process
+credentials/databases. Neither browser helper reads `.env`. It does not establish
+hosted Actions, clean-checkout reproduction, live Azure price ingestion, actual
+cloud-bill reconciliation, collector delivery or independent acceptance. Existing
+databases were preserved.
+
+## Historical native verification
+
 ## Environment and what was actually run
 
 | Item | Result |

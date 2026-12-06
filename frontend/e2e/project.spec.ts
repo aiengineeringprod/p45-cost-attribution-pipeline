@@ -1,9 +1,16 @@
 import { expect, test } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 
-const KEY = process.env.P45_E2E_KEY || "";
+const KEY = process.env.P45_PRODUCER_KEY || process.env.P45_E2E_KEY || "";
 
 test.describe("P45 cost attribution console", () => {
-  test.skip(!KEY, "Set P45_E2E_KEY to the local producer API key to run the live browser check");
+  test.beforeAll(() => {
+    if (!KEY) throw new Error("P45_PRODUCER_KEY is required for producer browser scenarios");
+  });
+
+  test.afterAll(() => {
+    execFileSync(process.execPath, ["e2e/screenshots.mjs"], { stdio: "pipe", env: process.env });
+  });
 
   test("connects, replays a scenario without double counting, and shows reconciliation", async ({ page }) => {
     await page.goto("/");

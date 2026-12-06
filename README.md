@@ -121,7 +121,7 @@ Every acceptance criterion is mapped to a test in [docs/verification.md](docs/ve
 ## Known limitations and deferred controls
 
 - **Prices are fixtures**, not live Azure prices. There is no price feed, versioning workflow or approval.
-- **Compose was not run** in the build environment. The native path and the containers' build files are unverified as a whole.
+- Current fixture Compose evidence is in [docs/verification.md](docs/verification.md). The earlier native run remains historical evidence; clean-checkout and hosted CI remain unverified.
 - **Batch metadata:** the contract has no `purpose` or `correlation_id`. `X-Request-ID` and the credential identify the request.
 - **Budgets are advisory.** Usage is always recorded; there is no hard stop, throttling or alerting.
 - **Authentication** uses static API keys. Workload identity, rotation and per-tenant rate limits are deferred.
@@ -156,12 +156,12 @@ The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull request
 pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
 and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
 and Swagger through the UI proxy.
-Browser scenarios are not part of this project's baseline CI gate.
+This project also runs Playwright scenarios; install frontend dependencies and Chromium before running locally.
 
 Run the same checks from this project directory:
 
 ```bash
-python3 .github/scripts/compose_ci.py --project-id p45
+python3 .github/scripts/compose_ci.py --project-id p45 --browser
 ```
 
 CI generates temporary credentials from `.env.example`; it does not read or

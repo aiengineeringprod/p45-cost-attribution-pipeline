@@ -206,7 +206,10 @@ export default function App() {
     </button>
   );
   const workspaceIcons: LucideIcon[] = [Sparkles, Layers, Database, FileText, Braces];
-  const knowledgeIcons: LucideIcon[] = [FileText, Code2, Layers, BookOpen, Braces];
+  const knowledgeIcons: Record<string, LucideIcon> = {
+    "About this Project": FileText, "From the Book": BookOpen, "Code Explained": Code2,
+    "Tools & Frameworks": Layers, "Term Glossary": BookOpen, "API Explorer": Braces,
+  };
   const maxTenantCost = Math.max(0.000001, ...totals.map((row) => Number(row.cost_usd)));
   const maxBreakdown = Math.max(0.000001, ...breakdown.map((row) => Number(row.cost_usd)));
 
@@ -219,7 +222,7 @@ export default function App() {
           <span className="nav-label">WORKSPACE</span>
           {WORKSPACE.map((label, index) => nav(label, workspaceIcons[index]))}
           <span className="nav-label knowledge-label"><BookOpen size={13} /> KNOWLEDGE BASE</span>
-          {KNOWLEDGE_PAGES.map((label, index) => nav(label, knowledgeIcons[index], true))}
+          {KNOWLEDGE_PAGES.map((label) => nav(label, knowledgeIcons[label] ?? BookOpen, true))}
         </nav>
         <div className="sidebar-bottom">
           {nav(QUIZ_PAGE, CircleHelp)}
